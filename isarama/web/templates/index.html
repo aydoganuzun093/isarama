@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>İş Arama Paneli</title>
+  <style>
+    :root {
+      --bg: #efe4d4;
+      --bg-deep: #e5d5be;
+      --panel: rgba(255, 250, 243, 0.94);
+      --panel-strong: rgba(255, 255, 255, 0.96);
+      --line: rgba(120, 97, 71, 0.18);
+      --line-strong: rgba(120, 97, 71, 0.28);
+      --ink: #1d272f;
+      --muted: #5f6c74;
+      --accent: #a44d26;
+      --accent-deep: #7f3517;
+      --accent-soft: rgba(164, 77, 38, 0.12);
+      --night: #223540;
+      --ok: #1f6a4a;
+      --warn: #99640f;
+      --danger: #a03333;
+      --info: #2e5f98;
+      --ai: #5c35a8;
+      --ai-soft: rgba(92, 53, 168, 0.1);
+      --shadow: 0 22px 48px rgba(40, 24, 8, 0.12);
+      --radius-lg: 26px;
+      --radius-md: 18px;
+      --radius-sm: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Trebuchet MS", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(255, 255, 255, 0.72), transparent 28%),
+        radial-gradient(circle at top right, rgba(164, 77, 38, 0.14), transparent 24%),
+        linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+    }
+
+    .page {
+      width: min(1540px, calc(100% - 28px));
+      margin: 20px auto 34px;
+    }
+
+    /* ── Hero ─────────────────────────────── */
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(260px, 0.85fr);
+      gap: 18px;
+      padding: 28px;
+      border-radius: 30px;
+      color: #fff;
+      background:
+        radial-gradient(circle at top right, rgba(255, 255, 255, 0.08), transparent 34%),
+        linear-gradient(135deg, #1d2b34 0%, #2d4551 52%, #43616a 100%);
+      box-shadow: 0 24px 52px rgba(24, 20, 18, 0.16);
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(28px, 3.8vw, 44px);
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-copy {
+      margin: 14px 0 0;
+      max-width: 760px;
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .hero-stats {
+      display: grid;
+      gap: 10px;
+      align-content: end;
+    }
+
+    .hero-stat {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(6px);
+    }
+
+    .hero-stat span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      margin-bottom: 6px;
+    }
+
+    .hero-stat strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.45;
+      font-weight: 700;
+    }
+
+    .hero-stat.ai-stat {
+      border-color: rgba(162, 130, 255, 0.3);
+      background: rgba(92, 53, 168, 0.14);
+    }
+
+    /* ── Layout ───────────────────────────── */
+    .shell {
+      display: grid;
+      grid-template-columns: 400px minmax(0, 1fr);
+      gap: 18px;
+      margin-top: 18px;
+      align-items: start;
+    }
+
+    .stack { display: grid; gap: 18px; }
+
+    /* ── Panels ───────────────────────────── */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .panel.ai-panel {
+      border-color: rgba(92, 53, 168, 0.22);
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 22px 22px 0;
+    }
+
+    .panel-head h2 {
+      margin: 0;
+      font-size: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-head p {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 640px;
+    }
+
+    .panel-body { padding: 18px 22px 22px; }
+    .panel-note { margin-top: 6px; font-size: 12px; color: var(--muted); line-height: 1.6; text-align: right; }
+
+    /* ── Form elements ────────────────────── */
+    .platform-list { display: grid; gap: 10px; margin-bottom: 18px; }
+
+    .platform {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.72);
+    }
+
+    .platform label {
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+      background: var(--accent-soft);
+      color: var(--accent-deep);
+    }
+
+    .badge.dark { background: rgba(34, 53, 64, 0.12); color: var(--night); }
+    .badge.ai { background: var(--ai-soft); color: var(--ai); }
+
+    .field { margin-bottom: 12px; }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label.input-label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    input, select, button { font: inherit; }
+
+    input, select {
+      width: 100%;
+      padding: 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--ink);
+    }
+
+    input[type="file"] {
+      padding: 10px 13px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: rgba(164, 77, 38, 0.45);
+      box-shadow: 0 0 0 4px rgba(164, 77, 38, 0.08);
+    }
+
+    /* ── Buttons ──────────────────────────── */
+    .btn {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 13px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+    }
+
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+
+    .btn:disabled { opacity: 0.56; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      box-shadow: 0 12px 24px rgba(164, 77, 38, 0.16);
+    }
+
+    .btn-secondary {
+      color: #fff;
+      background: linear-gradient(135deg, #22333c 0%, #314a56 100%);
+      box-shadow: 0 12px 24px rgba(34, 53, 64, 0.16);
+    }
+
+    .btn-ai {
+      color: #fff;
+      background: linear-gradient(135deg, #5c35a8 0%, #3d2070 100%);
+      box-shadow: 0 12px 24px rgba(92, 53, 168, 0.22);
+    }
+
+    .btn-danger {
+      color: #fff;
+      background: linear-gradient(135deg, #a03333 0%, #7f2323 100%);
+      box-shadow: 0 12px 24px rgba(160, 51, 51, 0.18);
+    }
+
+    .btn-sm {
+      width: auto;
+      padding: 8px 16px;
+      font-size: 13px;
+      border-radius: 12px;
+    }
+
+    /* ── Status box ───────────────────────── */
+    .status-box {
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.76);
+      padding: 14px;
+      min-height: 112px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .micro-copy { margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+    /* ── Hints ────────────────────────────── */
+    .hint-list { display: grid; gap: 10px; }
+
+    .hint {
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .hint strong {
+      display: block;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+      color: var(--accent-deep);
+    }
+
+    .hint div { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    /* ── Usage display ────────────────────── */
+    .usage-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .usage-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--ai-soft);
+      border: 1px solid rgba(92, 53, 168, 0.14);
+    }
+
+    .usage-item span {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ai);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .usage-item strong { font-size: 15px; color: var(--ink); }
+
+    /* ── Actions ──────────────────────────── */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(280px, 0.95fr) minmax(320px, 1.05fr);
+      gap: 16px;
+    }
+
+    .status-shell, .list-shell {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.74);
+      padding: 16px;
+      min-height: 280px;
+    }
+
+    .shell-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .shell-head h3 { margin: 0; font-size: 15px; }
+
+    .shell-head span {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .session-ops {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .session-ops .btn {
+      width: auto;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    /* ── Pills ────────────────────────────── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      padding: 5px 9px;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    .status-idle, .status-created { background: #ece7df; color: #5e5a55; }
+    .status-preparing_browser, .status-awaiting_login, .status-ready { background: #fff1cb; color: var(--warn); }
+    .status-running { background: #d9f1e4; color: var(--ok); }
+    .status-completed { background: #dde9fb; color: var(--info); }
+    .status-failed { background: #ffe0e0; color: var(--danger); }
+
+    .meta-grid {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ── Session list ─────────────────────── */
+    .session-list {
+      display: grid;
+      gap: 10px;
+      max-height: 500px;
+      overflow: auto;
+      padding-right: 2px;
+    }
+
+    .session {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.88);
+      padding: 13px;
+      cursor: pointer;
+      transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+    }
+
+    .session:hover { transform: translateY(-1px); border-color: var(--line-strong); }
+
+    .session.active {
+      border-color: rgba(164, 77, 38, 0.48);
+      box-shadow: inset 0 0 0 1px rgba(164, 77, 38, 0.14);
+    }
+
+    .session-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .session strong { display: block; font-size: 14px; line-height: 1.45; }
+    .session small { display: block; color: var(--muted); line-height: 1.55; font-size: 12px; }
+
+    /* ── Results panel ────────────────────── */
+    .results-panel .panel-head { padding-bottom: 0; }
+
+    .results-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .results-meta {
+      text-align: right;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.65;
+      min-width: 200px;
+    }
+
+    .empty-state {
+      border: 1px dashed var(--line-strong);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.72);
+      line-height: 1.65;
+    }
+
+    /* ── Table ────────────────────────────── */
+    .table-shell {
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: auto;
+      background: var(--panel-strong);
+      max-height: 760px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 920px;
+    }
+
+    thead {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #fff8f0;
+    }
+
+    th, td {
+      padding: 12px 13px;
+      border-bottom: 1px solid rgba(229, 217, 198, 0.9);
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    td a { color: var(--accent-deep); text-decoration: none; font-weight: 800; }
+    td a:hover { text-decoration: underline; }
+
+    .mono { font-family: "SFMono-Regular", "Menlo", monospace; font-size: 11px; word-break: break-all; }
+
+    .detail-preview { min-width: 260px; line-height: 1.55; }
+    .detail-preview strong { display: block; margin-bottom: 4px; }
+    .detail-preview small { display: block; margin-top: 6px; color: var(--muted); }
+
+    /* ── Score cell ───────────────────────── */
+    .score-cell { text-align: center; min-width: 72px; }
+    .score-val { font-size: 18px; font-weight: 800; line-height: 1; }
+    .score-tip { font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.45; max-width: 160px; }
+
+    /* ── Analysis filter bar ──────────────── */
+    .filter-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--ai-soft);
+      border: 1px solid rgba(92, 53, 168, 0.14);
+    }
+
+    .filter-bar label {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ai);
+      white-space: nowrap;
+    }
+
+    .filter-bar select, .filter-bar input[type="number"] {
+      padding: 7px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(92, 53, 168, 0.2);
+      font-size: 13px;
+      width: auto;
+      background: #fff;
+    }
+
+    /* ── Responsive ───────────────────────── */
+    @media (max-width: 1320px) {
+      .shell, .hero { grid-template-columns: 1fr; }
+      .workspace-grid, .action-grid { grid-template-columns: 1fr 1fr; }
+      .results-head { flex-direction: column; }
+      .results-meta { min-width: 0; text-align: left; }
+    }
+
+    @media (max-width: 760px) {
+      .page { width: min(100%, calc(100% - 18px)); margin-top: 10px; }
+      .hero, .panel-body, .panel-head { padding-left: 16px; padding-right: 16px; }
+      .panel-body { padding-bottom: 16px; }
+      .field-grid, .usage-grid { grid-template-columns: 1fr; }
+      .action-grid { grid-template-columns: 1fr; }
+      .status-shell, .list-shell { min-height: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+
+    <!-- ══ HERO ══════════════════════════════════════════════════════════ -->
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Çoklu Platform · AI Destekli İş Takibi</p>
+        <h1>İş Arama Operasyon Paneli</h1>
+        <p class="hero-copy">
+          İŞKUR, Kariyer.net ve LinkedIn ilanlarını tek panelden toplayın; ardından CV'niz ile birlikte
+          OpenRouter üzerinden seçtiğiniz AI modeline gönderin. Her ilan için uyumluluk skoru,
+          kabul ihtimali, maaş tahmini ve daha fazlasını tek sorguda alın.
+        </p>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span>Aktif Platformlar</span>
+          <strong>İŞKUR, Kariyer.net ve LinkedIn açık.</strong>
+        </div>
+        <div class="hero-stat ai-stat">
+          <span>AI Kullanımı (Oturum)</span>
+          <strong id="heroUsage">— sorgu | $0.0000</strong>
+        </div>
+        <div class="hero-stat ai-stat">
+          <span>Son Sorgu Maliyeti</span>
+          <strong id="heroLastCost">—</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ MAIN SHELL ═════════════════════════════════════════════════════ -->
+    <section class="shell">
+
+      <!-- ── Left sidebar ──────────────────────────────────────────────── -->
+      <aside class="stack">
+
+        <!-- Search form -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--accent-deep);">Arama Kurulumu</p>
+              <h2>Yeni Session</h2>
+              <p>Her platform ayrı session olarak çalışır.</p>
+            </div>
+            <span class="badge dark">form</span>
+          </div>
+          <div class="panel-body">
+            <div class="platform-list">
+              <div class="platform">
+                <label><input type="radio" name="platform" value="iskur" checked> İŞKUR</label>
+                <span class="badge">aktif</span>
+              </div>
+              <div class="platform">
+                <label><input type="radio" name="platform" value="kariyer"> Kariyer.net</label>
+                <span class="badge">aktif</span>
+              </div>
+              <div class="platform">
+                <label><input type="radio" name="platform" value="linkedin"> LinkedIn</label>
+                <span class="badge">aktif</span>
+              </div>
+            </div>
+
+            <form id="searchForm">
+              <div class="field">
+                <label class="input-label" for="searchText">Aranan Metin</label>
+                <input id="searchText" type="text" placeholder="Pozisyon, yetkinlik, firma adı">
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="input-label" for="city">İl</label>
+                  <input id="city" type="text" placeholder="İstanbul">
+                </div>
+                <div class="field">
+                  <label class="input-label" for="district">İlçe</label>
+                  <input id="district" type="text" placeholder="Kadıköy">
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="input-label" for="company">İşyeri Ünvanı</label>
+                  <input id="company" type="text" placeholder="Opsiyonel">
+                </div>
+                <div class="field">
+                  <label class="input-label" for="employerType">İşyeri Türü</label>
+                  <select id="employerType">
+                    <option>Özel Sektör</option>
+                    <option>Kamu</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-grid">
+                <div class="field">
+                  <label class="input-label" for="listingAge">İlan Tarihi</label>
+                  <select id="listingAge">
+                    <option>Tümü</option>
+                    <option>Son 24 Saat</option>
+                    <option>Son 1 Hafta</option>
+                    <option>Son 15 Gün</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="input-label" for="maxPages">Maks. Sayfa</label>
+                  <input id="maxPages" type="number" min="1" max="1000" value="500">
+                </div>
+              </div>
+            </form>
+
+            <button id="prepareBtn" class="btn btn-primary" type="button">1. Session Oluştur ve Tarayıcıyı Hazırla</button>
+            <button id="formRunBtn" class="btn btn-secondary" type="button" disabled style="margin-top:10px;">2. Önce Session Oluşturun</button>
+            <div class="status-box" id="formStatus">Yeni bir session oluşturup tarayıcı hazırlığını başlatın.</div>
+            <div class="micro-copy">
+              Aynı Chrome oturumu hem arama hem detay toplama için kullanılır.
+            </div>
+          </div>
+        </section>
+
+        <!-- AI Settings panel -->
+        <section class="panel ai-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--ai);">Yapay Zeka</p>
+              <h2>AI Ayarları</h2>
+              <p>OpenRouter API anahtarı, model seçimi, CV yüklemesi ve deneyim girişi.</p>
+            </div>
+            <span class="badge ai">ai</span>
+          </div>
+          <div class="panel-body">
+
+            <div class="field">
+              <label class="input-label" for="apiKey">OpenRouter API Anahtarı</label>
+              <input id="apiKey" type="password" placeholder="sk-or-v1-...">
+            </div>
+
+            <div class="field" style="margin-bottom:8px;">
+              <label class="input-label" for="modelSelect">Model</label>
+              <select id="modelSelect">
+                <option value="">-- Önce API anahtarını kaydedin --</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="input-label" for="cvFile">CV Dosyası (PDF)</label>
+              <input type="file" id="cvFile" accept=".pdf">
+            </div>
+
+            <div class="field">
+              <label class="input-label" for="candidateExperience">Manuel Deneyim Süresi</label>
+              <input id="candidateExperience" type="text" placeholder="Örn: 3 yıl 6 ay">
+            </div>
+
+            <div id="cvStatus" style="font-size:12px;color:var(--muted);min-height:16px;margin-bottom:10px;"></div>
+            <div id="aiSettingsSummary" class="hint" style="margin-bottom:10px;"></div>
+
+            <div style="display:flex;gap:10px;">
+              <button id="saveAiSettingsBtn" class="btn btn-ai" type="button" style="flex:1;">Kaydet</button>
+              <button id="loadModelsBtn" class="btn btn-secondary btn-sm" type="button" style="flex:0 0 auto;">Modelleri Yükle</button>
+              <button id="cvAtsBtn" class="btn btn-ai btn-sm" type="button" style="flex:0 0 auto;">CV ATS Skoru</button>
+              <button id="keyInfoBtn" class="btn btn-secondary btn-sm" type="button" style="flex:0 0 auto;">Limit Sorgula</button>
+            </div>
+            <div id="cvAtsDisplay" style="display:none;margin-top:10px;font-size:12px;background:rgba(92,53,168,0.07);border-radius:8px;padding:10px 12px;line-height:1.8;"></div>
+            <div id="keyInfoDisplay" style="display:none;margin-top:10px;font-size:12px;background:rgba(92,53,168,0.07);border-radius:8px;padding:10px 12px;line-height:1.8;"></div>
+
+            <!-- Usage section -->
+            <div style="margin-top:18px;border-top:1px solid rgba(92,53,168,0.15);padding-top:14px;">
+              <div style="font-size:11px;letter-spacing:0.1em;text-transform:uppercase;font-weight:800;color:var(--ai);margin-bottom:10px;">Oturum Kullanım Özeti</div>
+              <div class="usage-grid">
+                <div class="usage-item">
+                  <span>Toplam Sorgu</span>
+                  <strong id="usageTotalJobs">0</strong>
+                </div>
+                <div class="usage-item">
+                  <span>Toplam Maliyet</span>
+                  <strong id="usageTotalCost">$0.0000</strong>
+                </div>
+                <div class="usage-item">
+                  <span>Prompt Token</span>
+                  <strong id="usagePromptTokens">0</strong>
+                </div>
+                <div class="usage-item">
+                  <span>Completion Token</span>
+                  <strong id="usageCompletionTokens">0</strong>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Hints panel -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--accent-deep);">Kısa Notlar</p>
+              <h2>Akış Rehberi</h2>
+            </div>
+            <span class="badge dark">ipuçları</span>
+          </div>
+          <div class="panel-body">
+            <div class="hint-list">
+              <div class="hint">
+                <strong>1–4. Arama + Detay</strong>
+                <div>Session oluşturun, tarayıcıda oturum açın, arama yapın ve ilan detaylarını toplayın.</div>
+              </div>
+              <div class="hint">
+                <strong>5. AI Analiz</strong>
+                <div>API anahtarı + model + CV hazır iken "AI Analiz" düğmesine basın. Her ilan tek sorguda değerlendirilir.</div>
+              </div>
+              <div class="hint">
+                <strong>Maliyet Kontrolü</strong>
+                <div>Analiz başlatmadan önce "Maks. İlan" alanı ile sınır belirleyin. Detaylar toplanmadan önce AI analizi yapılabilir.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- ── Right main area ────────────────────────────────────────────── -->
+      <main class="stack">
+
+        <!-- Workspace panel -->
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--accent-deep);">Session Workspace</p>
+              <h2>Arama, Detay ve Analiz Akışı</h2>
+              <p>Seçili session üzerinde tüm işlemleri sırasıyla yürütün.</p>
+            </div>
+            <div class="panel-note">Analiz: AI Ayarları yapılandırıldıktan sonra aktif olur.</div>
+          </div>
+          <div class="panel-body">
+            <div class="action-grid">
+              <button id="prepareDetailBtn" class="btn btn-secondary" type="button" disabled>3. Detay Hazırlığı</button>
+              <button id="collectDetailsBtn" class="btn btn-secondary" type="button" disabled>4. Detayları Topla</button>
+              <div style="display:flex;gap:6px;flex-direction:column;">
+                <button id="analyzeBtn" class="btn btn-ai" type="button" disabled>5. AI Analiz</button>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <label style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--ai);white-space:nowrap;">Maks. İlan:</label>
+                  <input id="maxAnalyzeJobs" type="number" min="1" placeholder="Tümü"
+                    style="padding:5px 8px;border-radius:8px;font-size:12px;border:1px solid rgba(92,53,168,0.25);width:70px;">
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                  <label style="font-size:10px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:var(--ai);white-space:nowrap;">Eşzamanlı:</label>
+                  <input id="analyzeConcurrency" type="number" min="1" max="500" value="500" placeholder="500"
+                    style="padding:5px 8px;border-radius:8px;font-size:12px;border:1px solid rgba(92,53,168,0.25);width:65px;">
+                </div>
+                <button id="retryErrorsBtn" class="btn btn-secondary btn-sm" type="button" disabled style="display:none;">Hatalıları Tekrar Dene</button>
+              </div>
+            </div>
+
+            <div class="workspace-grid">
+              <div class="status-shell">
+                <div class="shell-head">
+                  <h3>Seçili Session</h3>
+                  <span>durum</span>
+                </div>
+                <div id="selectedSessionStatus">Henüz seçili bir session yok.</div>
+                <div class="session-ops">
+                  <button id="clearAnalysisBtn" class="btn btn-secondary btn-sm" type="button" disabled>AI Analizlerini Temizle</button>
+                  <button id="deleteSessionBtn" class="btn btn-danger btn-sm" type="button" disabled>Session Sil</button>
+                </div>
+              </div>
+
+              <div class="list-shell">
+                <div class="shell-head">
+                  <h3>Session Listesi</h3>
+                  <span>son kayıt üstte</span>
+                </div>
+                <div class="session-list" id="sessionList">
+                  <div class="empty-state">Henüz session oluşturulmadı.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Job results panel -->
+        <section class="panel results-panel">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--accent-deep);">Canlı Sonuçlar</p>
+              <h2>Session Çıktıları</h2>
+              <p>Seçili session için parse edilen ilanlar ve varsa detaylar görünür.</p>
+            </div>
+            <div class="results-meta" id="resultsStats">Session seçin.</div>
+          </div>
+          <div class="panel-body">
+            <div id="resultsArea" class="empty-state">Bir session seçildiğinde sonuçlar burada listelenecek.</div>
+          </div>
+        </section>
+
+        <!-- AI Analysis panel -->
+        <section class="panel ai-panel results-panel" id="analysisPanel" style="display:none;">
+          <div class="panel-head">
+            <div>
+              <p class="eyebrow" style="color: var(--ai);">AI Puanlama</p>
+              <h2>Analiz Sonuçları</h2>
+              <p>Her ilan için AI tarafından üretilen uyumluluk, kabul ihtimali ve diğer skorlar.</p>
+            </div>
+            <div class="results-meta" id="analysisStats" style="color:var(--ai);">—</div>
+          </div>
+          <div class="panel-body">
+            <div class="filter-bar">
+              <label>Sırala:</label>
+              <select id="analysisSortBy">
+                <option value="oncelik_skoru">Öncelik</option>
+                <option value="uyumluluk_skoru">Uyumluluk</option>
+                <option value="deneyim_suresi_bazli_skor">Mevcut Deneyim Skoru</option>
+                <option value="kabul_ihtimali">Kabul İhtimali</option>
+                <option value="basvuru_degeri">Başvuru Değeri</option>
+                <option value="kariyer_gelisimi">Kariyer Gelişimi</option>
+                <option value="kultur_uyumu">Kültür Uyumu</option>
+              </select>
+              <label>Min. Skor:</label>
+              <input id="analysisMinScore" type="number" min="0" max="100" value="0" style="width:65px;">
+              <label>Maaş:</label>
+              <select id="analysisSalaryFilter">
+                <option value="">Tümü</option>
+                <option value="yüksek">Yüksek</option>
+                <option value="orta">Orta</option>
+                <option value="düşük">Düşük</option>
+              </select>
+              <button id="applyAnalysisFilter" class="btn btn-ai btn-sm" type="button">Uygula</button>
+            </div>
+            <div id="analysisArea" class="empty-state">Analiz sonuçları burada görünecek.</div>
+          </div>
+        </section>
+
+      </main>
+    </section>
+  </div>
+
+  <script>
+    let selectedSessionId = null;
+    let formSessionId = null;
+    let sessionsCache = [];
+    let cvAtsResult = null;
+    let aiSettings = {
+      has_api_key: false,
+      selected_model: "",
+      has_cv: false,
+      cv_filename: "",
+      candidate_experience: ""
+    };
+    let lastQueryCost = null;
+
+    // ── Helpers ──────────────────────────────────────────────────────────
+
+    function escapeHtml(value) {
+      return String(value ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+    }
+
+    function previewText(value, limit = 220) {
+      const text = String(value ?? "").trim();
+      return text.length <= limit ? text : `${text.slice(0, limit - 3)}...`;
+    }
+
+    function platformLabel(platform) {
+      const n = String(platform || "").toLowerCase();
+      if (n === "iskur") return "İŞKUR";
+      if (n === "kariyer") return "Kariyer.net";
+      if (n === "linkedin") return "LinkedIn";
+      return n || "Platform";
+    }
+
+    async function fetchJson(url, options = {}) {
+      const response = await fetch(url, {
+        headers: { "Content-Type": "application/json" },
+        ...options
+      });
+      if (!response.ok) {
+        let message = "İşlem başarısız oldu.";
+        try {
+          const data = await response.json();
+          if (data && data.error) message = data.error;
+        } catch (_) {}
+        throw new Error(message);
+      }
+      return response.json();
+    }
+
+    function sessionLabel(session) {
+      const prefs = session.preferences || {};
+      const platform = platformLabel(session.active_platform);
+      const parts = [prefs.search_text || "Genel arama", prefs.city || "", prefs.district || ""].filter(Boolean);
+      return `${platform} | ${parts.join(" / ") || "Arama"}`;
+    }
+
+    function currentPayload() {
+      const selected = document.querySelector('input[name="platform"]:checked');
+      return {
+        platforms: selected ? [selected.value] : ["iskur"],
+        search_text: document.getElementById("searchText").value.trim(),
+        city: document.getElementById("city").value.trim(),
+        district: document.getElementById("district").value.trim(),
+        company: document.getElementById("company").value.trim(),
+        employer_type: document.getElementById("employerType").value,
+        listing_age: document.getElementById("listingAge").value,
+        max_pages: document.getElementById("maxPages").value
+      };
+    }
+
+    function sessionMatchesPayload(session, payload) {
+      if (!session || !payload) return false;
+      const prefs = session.preferences || {};
+      const platform = (payload.platforms || [])[0] || "iskur";
+      return (
+        session.active_platform === platform &&
+        String(prefs.search_text || "") === String(payload.search_text || "") &&
+        String(prefs.city || "") === String(payload.city || "") &&
+        String(prefs.district || "") === String(payload.district || "") &&
+        String(prefs.company || "") === String(payload.company || "") &&
+        String(prefs.employer_type || "") === String(payload.employer_type || "") &&
+        String(prefs.listing_age || "") === String(payload.listing_age || "") &&
+        String(prefs.max_pages || "") === String(payload.max_pages || "")
+      );
+    }
+
+    function resolveFormSession() {
+      const payload = currentPayload();
+      if (formSessionId) {
+        const remembered = sessionsCache.find(session => session.id === formSessionId);
+        if (sessionMatchesPayload(remembered, payload)) return remembered;
+      }
+      const matched = sessionsCache.find(session => sessionMatchesPayload(session, payload)) || null;
+      formSessionId = matched ? matched.id : null;
+      return matched;
+    }
+
+    function renderFormRunButton() {
+      const btn = document.getElementById("formRunBtn");
+      const session = resolveFormSession();
+
+      if (!session) {
+        btn.disabled = true;
+        btn.textContent = "2. Önce Session Oluşturun";
+        return;
+      }
+
+      const busy = session.status === "running" || session.status === "preparing_browser";
+      const platform = platformLabel(session.active_platform);
+      btn.disabled = busy;
+      btn.textContent = busy
+        ? `⏳ ${platform} Araması Çalışıyor...`
+        : `2. ${platform} Aramasını Başlat`;
+    }
+
+    function analysisTargetCount(session) {
+      if (!session) return 0;
+      const detailCount = Number(session.detail_results_count || 0);
+      const resultCount = Number(session.results_count || 0);
+      const baseCount = Math.max(detailCount, resultCount);
+      const maxJobsInput = parseInt(document.getElementById("maxAnalyzeJobs").value || "", 10);
+      if (Number.isFinite(maxJobsInput) && maxJobsInput > 0) {
+        return Math.min(baseCount, maxJobsInput);
+      }
+      return baseCount;
+    }
+
+    function ensureSavedModelVisible() {
+      const select = document.getElementById("modelSelect");
+      const current = String(aiSettings.selected_model || "").trim();
+
+      if (!current) {
+        if (!aiSettings.has_api_key && !select.options.length) {
+          select.innerHTML = '<option value="">-- Önce API anahtarını kaydedin --</option>';
+        }
+        return;
+      }
+
+      const hasCurrent = Array.from(select.options).some(option => option.value === current);
+      if (hasCurrent) {
+        select.value = current;
+        return;
+      }
+
+      select.innerHTML = `
+        <option value="${escapeHtml(current)}" selected>${escapeHtml(current)} (kayıtlı model)</option>
+        <option value="">-- Farklı model seçin --</option>
+      `;
+    }
+
+    function renderAiSettingsSummary() {
+      const summary = document.getElementById("aiSettingsSummary");
+      const apiLabel = aiSettings.has_api_key
+        ? (aiSettings.openrouter_api_key_masked || "kayıtlı")
+        : "kaydedilmedi";
+      const modelLabel = aiSettings.selected_model || "seçilmedi";
+      const cvLabel = aiSettings.has_cv
+        ? (aiSettings.cv_filename || "yüklü")
+        : "yüklenmedi";
+      const experienceLabel = aiSettings.candidate_experience || "girilmedi";
+
+      summary.innerHTML = `
+        <strong>Kayıtlı AI Ayarları</strong>
+        <div><strong>API:</strong> ${escapeHtml(apiLabel)}</div>
+        <div><strong>Model:</strong> ${escapeHtml(modelLabel)}</div>
+        <div><strong>CV:</strong> ${escapeHtml(cvLabel)}</div>
+        <div><strong>Deneyim:</strong> ${escapeHtml(experienceLabel)}</div>
+      `;
+    }
+
+    function renderCvAtsResult(result) {
+      cvAtsResult = result || null;
+      const box = document.getElementById("cvAtsDisplay");
+
+      if (!cvAtsResult) {
+        box.style.display = "none";
+        box.innerHTML = "";
+        return;
+      }
+
+      const score = Number(cvAtsResult.ats_skoru || 0);
+      const strengths = Array.isArray(cvAtsResult.guclu_yonler) ? cvAtsResult.guclu_yonler : [];
+      const improvements = Array.isArray(cvAtsResult.iyilestirme_onerileri) ? cvAtsResult.iyilestirme_onerileri : [];
+      const scoreColorValue = Number.isFinite(score) ? scoreColor(score) : "var(--muted)";
+
+      box.style.display = "block";
+      box.innerHTML = `
+        <strong>CV ATS Analizi</strong>
+        <div><strong>Skor:</strong> <span style="font-weight:800;color:${scoreColorValue};">${escapeHtml(cvAtsResult.ats_skoru || "—")}</span></div>
+        <div><strong>Özet:</strong> ${escapeHtml(cvAtsResult.ozet || "—")}</div>
+        <div><strong>Güçlü Yönler:</strong> ${strengths.length ? escapeHtml(strengths.join(" | ")) : "—"}</div>
+        <div><strong>İyileştirme:</strong> ${improvements.length ? escapeHtml(improvements.join(" | ")) : "—"}</div>
+        <div><strong>Model:</strong> ${escapeHtml(cvAtsResult.model_used || "—")} | <strong>Maliyet:</strong> $${escapeHtml((parseFloat(cvAtsResult.cost_usd || 0)).toFixed(5))}</div>
+      `;
+    }
+
+    // ── Score cells ───────────────────────────────────────────────────────
+
+    function scoreColor(val) {
+      if (val >= 75) return "var(--ok)";
+      if (val >= 50) return "var(--warn)";
+      return "var(--danger)";
+    }
+
+    function scoreCell(score, tip) {
+      const val = parseFloat(score);
+      if (isNaN(val)) return '<span style="color:var(--muted)">—</span>';
+      const tipHtml = tip ? `<div class="score-tip">${escapeHtml(String(tip).slice(0, 120))}</div>` : "";
+      return `<div class="score-cell"><div class="score-val" style="color:${scoreColor(val)}">${val}</div>${tipHtml}</div>`;
+    }
+
+    function salaryCell(maas, tip) {
+      const label = (maas || "").toLowerCase().trim();
+      let color = "var(--muted)";
+      if (label === "yüksek") color = "var(--ok)";
+      else if (label === "orta") color = "var(--warn)";
+      else if (label === "düşük") color = "var(--danger)";
+      const tipHtml = tip ? `<div class="score-tip">${escapeHtml(String(tip).slice(0, 100))}</div>` : "";
+      return `<div class="score-cell"><div class="score-val" style="font-size:13px;color:${color}">${escapeHtml(maas || "—")}</div>${tipHtml}</div>`;
+    }
+
+    // ── Action buttons ────────────────────────────────────────────────────
+
+    function resetActionButtons() {
+      ["prepareDetailBtn", "collectDetailsBtn", "analyzeBtn", "clearAnalysisBtn", "deleteSessionBtn"].forEach(id => {
+        document.getElementById(id).disabled = true;
+      });
+      document.getElementById("prepareDetailBtn").textContent = "3. Detay Hazırlığı";
+      document.getElementById("collectDetailsBtn").textContent = "4. Detayları Topla";
+      document.getElementById("analyzeBtn").textContent = "5. AI Analiz";
+      document.getElementById("clearAnalysisBtn").textContent = "AI Analizlerini Temizle";
+      document.getElementById("deleteSessionBtn").textContent = "Session Sil";
+      const retryBtn = document.getElementById("retryErrorsBtn");
+      retryBtn.disabled = true;
+      retryBtn.style.display = "none";
+    }
+
+    function renderSelectedSession(session) {
+      const box = document.getElementById("selectedSessionStatus");
+      const prepareDetailBtn = document.getElementById("prepareDetailBtn");
+      const collectDetailsBtn = document.getElementById("collectDetailsBtn");
+      const analyzeBtn = document.getElementById("analyzeBtn");
+      const retryErrorsBtn = document.getElementById("retryErrorsBtn");
+      const clearAnalysisBtn = document.getElementById("clearAnalysisBtn");
+      const deleteSessionBtn = document.getElementById("deleteSessionBtn");
+
+      if (!session) {
+        box.innerHTML = "Henüz seçili bir session yok.";
+        resetActionButtons();
+        return;
+      }
+
+      const searchBusy = session.status === "running" || session.status === "preparing_browser";
+      const detailBusy = session.detail_status === "running" || session.detail_status === "preparing_browser";
+      const analysisRunning = Boolean(session.analysis_running);
+      const detailSupported = Boolean(session.detail_supported);
+      const hasResults = Number(session.results_count || 0) > 0;
+      const aiReady = aiSettings.has_api_key && aiSettings.selected_model && aiSettings.has_cv;
+      const platform = platformLabel(session.active_platform);
+      const analyzedCount = Number(session.analysis_results_count || 0);
+      const targetCount = analysisTargetCount(session);
+      const analysisComplete = targetCount > 0 && analyzedCount >= targetCount;
+      const sessionBusy = searchBusy || detailBusy || analysisRunning;
+
+      prepareDetailBtn.textContent = detailSupported ? "3. Detay İçin Oturumu Hazırla" : "3. Detay Bu Platformda Yok";
+      collectDetailsBtn.textContent = detailSupported ? "4. Girişi Doğruladım, Detayları Topla" : "4. Detay Bu Platformda Yok";
+      if (analysisRunning) {
+        analyzeBtn.textContent = "⏳ Analiz Çalışıyor...";
+      } else if (analysisComplete) {
+        analyzeBtn.textContent = "5. AI Analizi Baştan Başlat";
+      } else if (analyzedCount > 0) {
+        analyzeBtn.textContent = "5. Kalan AI Sorgularını Çalıştır";
+      } else {
+        analyzeBtn.textContent = "5. AI Analiz Başlat";
+      }
+
+      prepareDetailBtn.disabled = searchBusy || detailBusy || !detailSupported || !hasResults;
+      collectDetailsBtn.disabled = searchBusy || detailBusy || !detailSupported || !hasResults;
+      analyzeBtn.disabled = analysisRunning || !hasResults || !aiReady;
+      clearAnalysisBtn.disabled = sessionBusy || analyzedCount <= 0;
+      deleteSessionBtn.disabled = sessionBusy;
+
+      const errorCount = Number(session.analysis_error_count || 0);
+      if (errorCount > 0 && !analysisRunning && aiReady) {
+        retryErrorsBtn.style.display = "";
+        retryErrorsBtn.disabled = false;
+        retryErrorsBtn.textContent = `${errorCount} Hatalıyı Tekrar Dene`;
+      } else {
+        retryErrorsBtn.style.display = "none";
+        retryErrorsBtn.disabled = true;
+      }
+
+      const analysisStatus = session.analysis_status || "idle";
+      const analysisStatusLabel = {
+        idle: "bekliyor", running: "çalışıyor", completed: "tamamlandı", failed: "hata"
+      }[analysisStatus] || analysisStatus;
+
+      box.innerHTML = `
+        <div class="pill status-${escapeHtml(session.status || "created")}">arama: ${escapeHtml(session.status || "created")}</div>
+        <div>${escapeHtml(session.message || "Mesaj yok.")}</div>
+        <div style="height: 8px;"></div>
+        <div class="pill status-${escapeHtml(session.detail_status || "idle")}">detay: ${escapeHtml(session.detail_status || "idle")}</div>
+        <div>${escapeHtml(session.detail_message || "Henüz ilan detayı toplanmadı.")}</div>
+        <div style="height: 8px;"></div>
+        <div class="pill" style="background:var(--ai-soft);color:var(--ai);">ai analiz: ${escapeHtml(analysisStatusLabel)}</div>
+        <div>${escapeHtml(session.analysis_message || "Henüz AI analizi yapılmadı.")}</div>
+        <div class="meta-grid">
+          <div><strong>Platform:</strong> ${escapeHtml(platform)}</div>
+          <div><strong>İlan:</strong> ${escapeHtml(session.results_count || 0)} | <strong>Detay:</strong> ${escapeHtml(session.detail_results_count || 0)} | <strong>Analiz:</strong> ${escapeHtml(session.analysis_results_count || 0)}</div>
+          <div><strong>Analiz CSV:</strong> <span class="mono">${escapeHtml(session.analysis_output_csv || "-")}</span></div>
+        </div>
+      `;
+    }
+
+    // ── Session list ──────────────────────────────────────────────────────
+
+    function renderSessions(sessions) {
+      const list = document.getElementById("sessionList");
+      if (!sessions.length) {
+        list.innerHTML = '<div class="empty-state">Henüz session oluşturulmadı.</div>';
+        return;
+      }
+      list.innerHTML = sessions.map(session => `
+        <div class="session ${session.id === selectedSessionId ? "active" : ""}" data-id="${escapeHtml(session.id)}">
+          <div class="session-top">
+            <span class="badge dark">${escapeHtml(platformLabel(session.active_platform))}</span>
+            <span class="pill status-${escapeHtml(session.status || "created")}">${escapeHtml(session.status || "created")}</span>
+          </div>
+          <strong>${escapeHtml(sessionLabel(session))}</strong>
+          <small>${escapeHtml(session.created_at || "-")}</small>
+          <small>İlan: ${escapeHtml(session.results_count || 0)} | Detay: ${escapeHtml(session.detail_results_count || 0)} | Analiz: ${escapeHtml(session.analysis_results_count || 0)}</small>
+        </div>
+      `).join("");
+
+      list.querySelectorAll(".session").forEach(node => {
+        node.addEventListener("click", async () => {
+          selectedSessionId = node.dataset.id;
+          renderSessions(sessionsCache);
+          const session = sessionsCache.find(s => s.id === selectedSessionId) || null;
+          renderSelectedSession(session);
+          await loadSessionDetails();
+          await loadAnalysisResults();
+        });
+      });
+    }
+
+    // ── Job results ───────────────────────────────────────────────────────
+
+    function renderResults(details) {
+      const area = document.getElementById("resultsArea");
+      const stats = document.getElementById("resultsStats");
+
+      if (!details || !details.session) {
+        area.className = "empty-state";
+        area.innerHTML = "Bir session seçildiğinde sonuçlar burada listelenecek.";
+        stats.textContent = "Session seçin.";
+        return;
+      }
+
+      const session = details.session;
+      const rows = details.results || [];
+      const hasDetailColumn = rows.some(r => r.detail_text || r.detail_error || r.detail_collected_at);
+
+      stats.innerHTML = `
+        <div><strong>${escapeHtml(sessionLabel(session))}</strong></div>
+        <div>${escapeHtml(rows.length)} kayıt</div>
+        <div>${escapeHtml(session.detail_results_count || 0)} detay</div>
+        <div>Güncellendi: ${escapeHtml(session.updated_at || "-")}</div>
+      `;
+
+      if (!rows.length) {
+        area.className = "empty-state";
+        area.innerHTML = "Bu session için henüz kayıtlı ilan yok.";
+        return;
+      }
+
+      area.className = "table-shell";
+      area.innerHTML = `
+        <table>
+          <thead><tr>
+            <th>Başlık</th><th>İşveren</th><th>Yer</th><th>İlan No</th>
+            <th>Son Başvuru</th><th>Kalan</th>
+            ${hasDetailColumn ? "<th>Detay Önizleme</th>" : ""}
+            <th>Zaman</th><th>İşlem</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>${row.detail_url
+                  ? `<a href="${escapeHtml(row.detail_url)}" target="_blank" rel="noreferrer">${escapeHtml(row.title || "-")}</a>`
+                  : escapeHtml(row.title || "-")}</td>
+                <td>${escapeHtml(row.employer || "-")}</td>
+                <td>${escapeHtml(row.workplace || "-")}</td>
+                <td>${escapeHtml(row.ilan_no || "-")}</td>
+                <td>${escapeHtml(row.deadline || "-")}</td>
+                <td>${escapeHtml(row.remaining || "-")}</td>
+                ${hasDetailColumn ? `<td class="detail-preview">${
+                  row.detail_error
+                    ? `<strong>Hata</strong><div>${escapeHtml(row.detail_error)}</div>`
+                    : row.detail_text
+                      ? `${row.detail_title ? `<strong>${escapeHtml(row.detail_title)}</strong>` : ""}
+                         <div>${escapeHtml(previewText(row.detail_text))}</div>
+                         <small>${escapeHtml(row.detail_collected_at || "-")} | alan: ${escapeHtml(row.detail_field_count || "0")}</small>`
+                      : "-"
+                }</td>` : ""}
+                <td class="mono">${escapeHtml(row.ts || "-")}</td>
+                <td><button class="btn btn-danger btn-sm delete-job-btn" type="button">Sil</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      area.querySelectorAll(".delete-job-btn").forEach((button, index) => {
+        button.addEventListener("click", async () => {
+          const row = rows[index];
+          const label = row.title || row.detail_title || row.ilan_no || "bu ilan";
+          if (!window.confirm(`"${label}" kaydını silmek istiyor musunuz?`)) return;
+
+          const status = document.getElementById("formStatus");
+          status.textContent = "İlan kaydı siliniyor...";
+
+          try {
+            await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/jobs/delete`, {
+              method: "POST",
+              body: JSON.stringify({
+                detail_url: row.detail_url || row.detail_source_url || "",
+                ilan_no: row.ilan_no || "",
+                title: row.title || row.detail_title || "",
+                employer: row.employer || "",
+                workplace: row.workplace || ""
+              })
+            });
+            status.textContent = "İlan kaydı silindi.";
+            await refresh();
+          } catch (err) {
+            status.textContent = err.message;
+          }
+        });
+      });
+    }
+
+    // ── Analysis results ──────────────────────────────────────────────────
+
+    let analysisResultsCache = [];
+
+    async function loadAnalysisResults() {
+      if (!selectedSessionId) {
+        document.getElementById("analysisPanel").style.display = "none";
+        return;
+      }
+      try {
+        const data = await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/analysis`);
+        analysisResultsCache = data.results || [];
+        renderAnalysis(analysisResultsCache);
+      } catch (_) {}
+    }
+
+    function renderAnalysis(allRows) {
+      const panel = document.getElementById("analysisPanel");
+      const area = document.getElementById("analysisArea");
+      const stats = document.getElementById("analysisStats");
+
+      if (!allRows || !allRows.length) {
+        panel.style.display = "none";
+        return;
+      }
+      panel.style.display = "block";
+
+      const sortBy = document.getElementById("analysisSortBy").value;
+      const minScore = parseFloat(document.getElementById("analysisMinScore").value || "0");
+      const salaryFilter = document.getElementById("analysisSalaryFilter").value;
+
+      let rows = [...allRows];
+      rows.sort((a, b) => parseFloat(b[sortBy] || 0) - parseFloat(a[sortBy] || 0));
+      if (minScore > 0) rows = rows.filter(r => parseFloat(r[sortBy] || 0) >= minScore);
+      if (salaryFilter) rows = rows.filter(r => (r.maas_tahmini || "").toLowerCase().trim() === salaryFilter);
+
+      const totalCost = allRows.reduce((s, r) => s + parseFloat(r.cost_usd || 0), 0);
+      const totalTokens = allRows.reduce((s, r) => s + (parseInt(r.prompt_tokens || 0) + parseInt(r.completion_tokens || 0)), 0);
+
+      stats.innerHTML = `
+        <div><strong>${allRows.length} ilan analiz edildi</strong></div>
+        <div>${rows.length} sonuç gösteriliyor</div>
+        <div>Toplam token: ${totalTokens.toLocaleString()}</div>
+        <div>Toplam maliyet: $${totalCost.toFixed(5)}</div>
+      `;
+
+      if (!rows.length) {
+        area.className = "empty-state";
+        area.innerHTML = "Filtre kriterlerine uyan sonuç bulunamadı.";
+        return;
+      }
+
+      area.className = "table-shell";
+      area.innerHTML = `
+        <table style="min-width:1520px;">
+          <thead><tr>
+            <th style="min-width:200px;">İlan</th>
+            <th>Uyumluluk</th>
+            <th>Mevcut Deneyim</th>
+            <th>Kabul İhtimali</th>
+            <th>Başvuru Değeri</th>
+            <th>Öncelik</th>
+            <th>Maaş Tahmini</th>
+            <th>Kariyer</th>
+            <th>Kültür</th>
+            <th style="min-width:180px;">Eksik Nitelikler</th>
+            <th style="min-width:180px;">Güçlü Yanlar</th>
+            <th style="min-width:240px;">Genel Yorum</th>
+            <th>Token / Maliyet</th>
+          </tr></thead>
+          <tbody>
+            ${rows.map(row => `
+              <tr>
+                <td>
+                  <div>${row.url
+                    ? `<a href="${escapeHtml(row.url)}" target="_blank" rel="noreferrer">${escapeHtml(row.title || "-")}</a>`
+                    : escapeHtml(row.title || "-")}</div>
+                  <small style="color:var(--muted);font-size:11px;">${escapeHtml(row.employer || "-")} · ${escapeHtml(row.workplace || "-")}</small>
+                </td>
+                <td>${scoreCell(row.uyumluluk_skoru, row.uyumluluk_aciklama)}</td>
+                <td>${scoreCell(row.deneyim_suresi_bazli_skor, row.deneyim_suresi_bazli_aciklama)}</td>
+                <td>${scoreCell(row.kabul_ihtimali, row.kabul_aciklama)}</td>
+                <td>${scoreCell(row.basvuru_degeri, row.basvuru_aciklama)}</td>
+                <td>${scoreCell(row.oncelik_skoru)}</td>
+                <td>${salaryCell(row.maas_tahmini, row.maas_aciklama)}</td>
+                <td>${scoreCell(row.kariyer_gelisimi)}</td>
+                <td>${scoreCell(row.kultur_uyumu)}</td>
+                <td style="font-size:12px;line-height:1.55;">${escapeHtml(row.eksik_nitelikler || "—").replace(/\s*\|\s*/g, "<br>")}</td>
+                <td style="font-size:12px;line-height:1.55;">${escapeHtml(row.guclu_yanlar || "—").replace(/\s*\|\s*/g, "<br>")}</td>
+                <td style="font-size:12px;line-height:1.55;max-width:280px;">${escapeHtml(row.genel_yorum || "—")}</td>
+                <td class="mono" style="font-size:11px;white-space:nowrap;">
+                  ${parseInt(row.prompt_tokens || 0) + parseInt(row.completion_tokens || 0)} tok<br>
+                  $${parseFloat(row.cost_usd || 0).toFixed(5)}
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    // ── AI Settings ───────────────────────────────────────────────────────
+
+    async function loadAiSettings() {
+      try {
+        const data = await fetchJson("/api/settings");
+        aiSettings = data.settings || {};
+        if (aiSettings.has_api_key) {
+          document.getElementById("apiKey").placeholder = aiSettings.openrouter_api_key_masked || "kayıtlı";
+        } else {
+          document.getElementById("apiKey").placeholder = "sk-or-v1-...";
+        }
+        document.getElementById("candidateExperience").value = aiSettings.candidate_experience || "";
+        ensureSavedModelVisible();
+        const cvStatusEl = document.getElementById("cvStatus");
+        if (aiSettings.has_cv && aiSettings.cv_filename) {
+          cvStatusEl.textContent = `CV yüklü: ${aiSettings.cv_filename}`;
+          cvStatusEl.style.color = "var(--ok)";
+        } else {
+          cvStatusEl.textContent = "";
+        }
+        renderAiSettingsSummary();
+        renderSelectedSession(sessionsCache.find(s => s.id === selectedSessionId) || null);
+      } catch (_) {}
+    }
+
+    async function loadModels() {
+      const select = document.getElementById("modelSelect");
+      select.innerHTML = '<option value="">Modeller yükleniyor...</option>';
+      try {
+        const data = await fetchJson("/api/models");
+        const models = data.models || [];
+        const current = aiSettings.selected_model || "";
+        select.innerHTML = '<option value="">-- Model seçin --</option>' + models.map(m => {
+          const pricing = m.pricing || {};
+          const ppmt = parseFloat(pricing.prompt || 0);
+          const priceStr = ppmt > 0 ? ` — $${(ppmt * 1_000_000).toFixed(3)}/1M tok` : "";
+          const name = m.name || m.id || "";
+          return `<option value="${escapeHtml(m.id)}" ${m.id === current ? "selected" : ""}>${escapeHtml(name)}${priceStr}</option>`;
+        }).join("");
+        ensureSavedModelVisible();
+      } catch (err) {
+        if (aiSettings.selected_model) {
+          ensureSavedModelVisible();
+        } else {
+          select.innerHTML = `<option value="">Hata: ${escapeHtml(err.message)}</option>`;
+        }
+      }
+    }
+
+    document.getElementById("loadModelsBtn").addEventListener("click", loadModels);
+
+    document.getElementById("cvAtsBtn").addEventListener("click", async () => {
+      const display = document.getElementById("cvAtsDisplay");
+      display.style.display = "block";
+      display.textContent = "CV ATS skoru hesaplanıyor...";
+
+      try {
+        const data = await fetchJson("/api/cv-ats", {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        renderCvAtsResult(data.result || null);
+        await loadUsage();
+      } catch (err) {
+        display.innerHTML = `<strong>CV ATS Analizi</strong><div>Hata: ${escapeHtml(err.message)}</div>`;
+      }
+    });
+
+    document.getElementById("keyInfoBtn").addEventListener("click", async () => {
+      const display = document.getElementById("keyInfoDisplay");
+      display.style.display = "block";
+      display.textContent = "Sorgulanıyor...";
+      try {
+        const data = await fetchJson("/api/key-info");
+        const info = data.key_info || {};
+        const limit = info.limit != null ? `$${Number(info.limit).toFixed(2)}` : "Sınırsız";
+        const remaining = info.limit_remaining != null ? `$${Number(info.limit_remaining).toFixed(4)}` : "Sınırsız";
+        const isFreeTier = info.is_free_tier ? "Evet (ücretli satın alım yok)" : "Hayır (ücretli kullanıcı)";
+        const dailyRpm = info.is_free_tier ? "20 RPM (ücretsiz modeller)" : "Model bazlı";
+        const dailyReqLimit = info.is_free_tier
+          ? (info.limit == null || info.limit === 0 ? "50 istek/gün" : "1000 istek/gün")
+          : "Model bazlı";
+        const usageDaily = Number(info.usage_daily || 0).toFixed(6);
+        const usageMonthly = Number(info.usage_monthly || 0).toFixed(6);
+        const usageTotal = Number(info.usage || 0).toFixed(6);
+        display.innerHTML = `
+          <strong>OpenRouter Anahtar Bilgisi</strong>
+          <div><strong>Ücretsiz Katman:</strong> ${escapeHtml(isFreeTier)}</div>
+          <div><strong>Kredi Limiti:</strong> ${escapeHtml(limit)}</div>
+          <div><strong>Kalan Kredi:</strong> ${escapeHtml(remaining)}</div>
+          <div><strong>Rate Limit:</strong> ${escapeHtml(dailyRpm)}</div>
+          <div><strong>Günlük İstek Limiti:</strong> ${escapeHtml(dailyReqLimit)}</div>
+          <div><strong>Bugünkü Kullanım:</strong> $${escapeHtml(usageDaily)}</div>
+          <div><strong>Bu Ayki Kullanım:</strong> $${escapeHtml(usageMonthly)}</div>
+          <div><strong>Toplam Kullanım:</strong> $${escapeHtml(usageTotal)}</div>
+        `;
+      } catch (err) {
+        display.textContent = `Hata: ${err.message}`;
+      }
+    });
+
+    document.getElementById("saveAiSettingsBtn").addEventListener("click", async () => {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const model = document.getElementById("modelSelect").value;
+      const cvFile = document.getElementById("cvFile").files[0];
+      const candidateExperience = document.getElementById("candidateExperience").value.trim();
+      const cvStatusEl = document.getElementById("cvStatus");
+
+      // Save API key + model
+      const settingsUpdate = {};
+      if (apiKey) settingsUpdate.openrouter_api_key = apiKey;
+      if (model) settingsUpdate.selected_model = model;
+      settingsUpdate.candidate_experience = candidateExperience;
+      if (Object.keys(settingsUpdate).length > 0) {
+        try {
+          const data = await fetchJson("/api/settings", { method: "POST", body: JSON.stringify(settingsUpdate) });
+          aiSettings = data.settings || aiSettings;
+          renderCvAtsResult(null);
+          if (apiKey) {
+            document.getElementById("apiKey").value = "";
+            document.getElementById("apiKey").placeholder = data.settings?.openrouter_api_key_masked || "kaydedildi";
+          }
+        } catch (err) {
+          cvStatusEl.textContent = `Ayar kaydetme hatası: ${err.message}`;
+          cvStatusEl.style.color = "var(--danger)";
+          return;
+        }
+      }
+
+      // Upload CV
+      if (cvFile) {
+        cvStatusEl.textContent = "CV yükleniyor...";
+        cvStatusEl.style.color = "var(--muted)";
+        const reader = new FileReader();
+        reader.onload = async e => {
+          const base64 = e.target.result.split(",")[1];
+          try {
+            const data = await fetchJson("/api/upload-cv", {
+              method: "POST",
+              body: JSON.stringify({ filename: cvFile.name, data: base64 })
+            });
+            cvStatusEl.textContent = data.message || "CV yüklendi.";
+            cvStatusEl.style.color = "var(--ok)";
+            aiSettings.has_cv = true;
+            aiSettings.cv_filename = cvFile.name;
+            renderCvAtsResult(null);
+          } catch (err) {
+            cvStatusEl.textContent = `CV yükleme hatası: ${err.message}`;
+            cvStatusEl.style.color = "var(--danger)";
+          }
+        };
+        reader.readAsDataURL(cvFile);
+      } else if (Object.keys(settingsUpdate).length > 0) {
+        cvStatusEl.textContent = "Ayarlar kaydedildi.";
+        cvStatusEl.style.color = "var(--ok)";
+        setTimeout(() => { cvStatusEl.textContent = aiSettings.has_cv ? `CV yüklü: ${aiSettings.cv_filename}` : ""; }, 2000);
+      }
+
+      // Refresh UI
+      await loadAiSettings();
+      const session = sessionsCache.find(s => s.id === selectedSessionId);
+      if (session) renderSelectedSession(session);
+    });
+
+    // ── Usage display ─────────────────────────────────────────────────────
+
+    async function loadUsage() {
+      try {
+        const data = await fetchJson("/api/usage");
+        const u = data.usage || {};
+        const jobs = u.jobs_analyzed || 0;
+        const cost = (u.total_cost_usd || 0).toFixed(4);
+        const prompt = (u.total_prompt_tokens || 0).toLocaleString();
+        const completion = (u.total_completion_tokens || 0).toLocaleString();
+
+        document.getElementById("usageTotalJobs").textContent = jobs;
+        document.getElementById("usageTotalCost").textContent = `$${cost}`;
+        document.getElementById("usagePromptTokens").textContent = prompt;
+        document.getElementById("usageCompletionTokens").textContent = completion;
+        document.getElementById("heroUsage").textContent = `${jobs} sorgu | $${cost}`;
+
+        if (lastQueryCost !== null) {
+          document.getElementById("heroLastCost").textContent = `$${lastQueryCost}`;
+        }
+      } catch (_) {}
+    }
+
+    // ── Data loading ──────────────────────────────────────────────────────
+
+    async function loadSessions() {
+      const data = await fetchJson("/api/sessions");
+      sessionsCache = data.sessions || [];
+      if (!selectedSessionId && sessionsCache.length) selectedSessionId = sessionsCache[0].id;
+      if (selectedSessionId && !sessionsCache.find(s => s.id === selectedSessionId) && sessionsCache.length) {
+        selectedSessionId = sessionsCache[0].id;
+      }
+      renderSessions(sessionsCache);
+      renderSelectedSession(sessionsCache.find(s => s.id === selectedSessionId) || null);
+      renderFormRunButton();
+    }
+
+    async function loadSessionDetails() {
+      if (!selectedSessionId) { renderResults(null); return; }
+      const details = await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}`);
+      renderSelectedSession(details.session || null);
+      renderResults(details);
+    }
+
+    async function refresh() {
+      try {
+        await loadSessions();
+        await Promise.all([loadSessionDetails(), loadUsage(), loadAnalysisResults()]);
+      } catch (err) {
+        document.getElementById("formStatus").textContent = err.message;
+      }
+    }
+
+    // ── Action buttons ────────────────────────────────────────────────────
+
+    document.getElementById("prepareBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      const payload = currentPayload();
+      const platform = platformLabel((payload.platforms || [])[0]);
+      status.textContent = `${platform} için session oluşturuluyor...`;
+      try {
+        const data = await fetchJson("/api/sessions", { method: "POST", body: JSON.stringify(payload) });
+        formSessionId = data.session.id;
+        selectedSessionId = data.session.id;
+        status.textContent = `${platform} session açıldı. Chrome penceresinde oturumu hazırlayıp aramayı başlatın.`;
+        await refresh();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById("formRunBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      const session = resolveFormSession();
+      if (!session) { status.textContent = "Önce bu arama için session oluşturun."; return; }
+      selectedSessionId = session.id;
+      status.textContent = `${platformLabel(session.active_platform)} araması başlatılıyor...`;
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(session.id)}/run`, { method: "POST" });
+        status.textContent = "Arama başlatıldı.";
+        await refresh();
+      } catch (err) { status.textContent = err.message; }
+    });
+
+    document.getElementById("prepareDetailBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      status.textContent = "Detay toplama için oturum hazırlanıyor...";
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/details/prepare`, { method: "POST" });
+        status.textContent = "Detay hazırlığı başlatıldı.";
+        await refresh();
+      } catch (err) { status.textContent = err.message; }
+    });
+
+    document.getElementById("collectDetailsBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      status.textContent = "İlan detayları toplanıyor...";
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/details/run`, { method: "POST" });
+        status.textContent = "Detay toplama başlatıldı.";
+        await refresh();
+      } catch (err) { status.textContent = err.message; }
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      const maxJobsInput = document.getElementById("maxAnalyzeJobs").value.trim();
+      const concurrencyInput = document.getElementById("analyzeConcurrency").value.trim();
+      const body = {};
+      if (maxJobsInput) body.max_jobs = parseInt(maxJobsInput);
+      body.concurrency = Math.max(1, Math.min(500, parseInt(concurrencyInput || "500", 10)));
+      status.textContent = "AI analiz başlatılıyor...";
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/analyze`, {
+          method: "POST",
+          body: JSON.stringify(body)
+        });
+        status.textContent = "AI analiz başlatıldı. İlanlar tek tek işlenecek, sonuçlar aşağıda görünecek.";
+        await refresh();
+      } catch (err) { status.textContent = err.message; }
+    });
+
+    document.getElementById("retryErrorsBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      const concurrencyInput = document.getElementById("analyzeConcurrency").value.trim();
+      const body = {
+        retry_errors: true,
+        concurrency: Math.max(1, Math.min(500, parseInt(concurrencyInput || "500", 10)))
+      };
+      status.textContent = "Hatalı ilanlar yeniden işleniyor...";
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/analyze`, {
+          method: "POST",
+          body: JSON.stringify(body)
+        });
+        status.textContent = "Hatalı ilanlar için analiz başlatıldı.";
+        await refresh();
+      } catch (err) { status.textContent = err.message; }
+    });
+
+    document.getElementById("clearAnalysisBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      if (!window.confirm("Bu session için tüm AI analiz sonuçları silinsin mi?")) return;
+      status.textContent = "AI analizleri temizleniyor...";
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(selectedSessionId)}/analysis/clear`, {
+          method: "POST",
+          body: JSON.stringify({})
+        });
+        status.textContent = "AI analizleri temizlendi.";
+        await refresh();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById("deleteSessionBtn").addEventListener("click", async () => {
+      const status = document.getElementById("formStatus");
+      if (!selectedSessionId) { status.textContent = "Önce bir session seçin."; return; }
+      if (!window.confirm("Seçili session ve tüm kayıt dosyaları silinsin mi?")) return;
+
+      const deletingId = selectedSessionId;
+      status.textContent = "Session siliniyor...";
+
+      try {
+        await fetchJson(`/api/sessions/${encodeURIComponent(deletingId)}`, { method: "DELETE" });
+        if (formSessionId === deletingId) formSessionId = null;
+        selectedSessionId = null;
+        analysisResultsCache = [];
+        status.textContent = "Session silindi.";
+        await refresh();
+      } catch (err) {
+        status.textContent = err.message;
+      }
+    });
+
+    document.getElementById("applyAnalysisFilter").addEventListener("click", () => {
+      renderAnalysis(analysisResultsCache);
+    });
+
+    document.getElementById("searchForm").addEventListener("input", renderFormRunButton);
+    document.getElementById("searchForm").addEventListener("change", renderFormRunButton);
+    document.querySelectorAll('input[name="platform"]').forEach(node => {
+      node.addEventListener("change", renderFormRunButton);
+    });
+    document.getElementById("maxAnalyzeJobs").addEventListener("input", () => {
+      const session = sessionsCache.find(s => s.id === selectedSessionId) || null;
+      renderSelectedSession(session);
+    });
+
+    // ── Init ──────────────────────────────────────────────────────────────
+
+    resetActionButtons();
+    renderFormRunButton();
+    loadAiSettings();
+    refresh();
+    window.setInterval(refresh, 3000);
+  </script>
+</body>
+</html>
